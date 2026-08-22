@@ -4,6 +4,7 @@ import { useBoardStore } from '../../store/boardStore';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Select } from '../ui/Select';
+import { useToast } from '../../hooks/useToast';
 
 interface TaskDrawerProps {
   task: Task | null;
@@ -20,6 +21,7 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
     () => (task ? allComments.filter((c) => c.taskId === task.id) : []),
     [allComments, task]
   );
+  const { showToast } = useToast();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -42,12 +44,14 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
   function handleSave() {
     if (!task) return;
     updateTask(task.id, { title, description, priority, assigneeId });
+    showToast('Task updated', 'success');
     onClose();
   }
 
   function handleDelete() {
     if (!task) return;
     deleteTask(task.id);
+    showToast('Task deleted', 'success');
     onClose();
   }
 
@@ -55,6 +59,7 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
     if (!newComment.trim() || !task) return;
     addComment(task.id, newComment.trim());
     setNewComment('');
+    showToast('Comment added', 'success');
   }
 
   return (
