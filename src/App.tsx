@@ -8,6 +8,7 @@ import { AppShell } from './components/layout/AppShell';
 import { LoginPage } from './pages/LoginPage';
 import { BoardPage } from './pages/BoardPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 
 function App() {
   const restoreSession = useAuthStore((s) => s.restoreSession);
@@ -46,6 +47,17 @@ function App() {
               <ProtectedRoute>
                 <AppShell>
                   <BoardPage />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute>
+                <AppShell>
+                  <AnalyticsPage />
                 </AppShell>
               </ProtectedRoute>
             }
