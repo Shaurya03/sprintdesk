@@ -1,0 +1,121 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  KeyboardSensor,
+  useSensor,
+  useSensors,
+  closestCorners,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { useTasksQuery, useUsersQuery } from '../hooks/useTaskQuery';
+import { useBoardStore } from '../store/boardStore';
+import { Column } from '../components/board/Column';
+import { TaskCard } from '../components/board/TaskCard';
+import type { Task, TaskStatus } from '../types/domain';
+
+const COLUMNS: { status: TaskStatus; title: string }[] = [
+  { status: 'backlog', title: 'Backlog' },
+  { status: 'in-progress', title: 'In Progress' },
+  { status: 'review', title: 'Review' },
+  { status: 'done', title: 'Done' },
+];
+
+export function BoardPage() {
+  const { data: initialTasks, isLoading } = useTasksQuery();
+  const { data: users = [] } = useUsersQuery();
+  const setInitialTasks = useBoardStore((s) => s.setInitialTasks);
+  const tasks = useBoardStore((s) => s.tasks);
+  const moveTask = useBoardStore((s) => s.moveTask);
+
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
+
+  useEffect(() => {
+    if (initialTasks) setInitialTasks(initialTasks);
+  }, [initialTasks, setInitialTasks]);
+
+  const usersById = useMemo(() => new Map(users.map((u) => [u.id, u])), [users]);
+
+  const tasksByStatus = useMemo(() => {
+    const map: Record<TaskStatus, Task[]> = { backlog: [], 'in-progress': [], review: [], done: [] };
+    for (const task of tasks) {
+      map[task.status].push(task);
+    }
+    for (const status of Object.keys(map) as TaskStatus[]) {
+      map[status].sort((a, b) => a.order - b.order);
+    }
+    return map;
+  }, [tasks]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  function handleDragStart(event: DragStartEvent) {
+    const task = tasks.find((t) => t.id === event.active.id);
+    setActiveTask(task ?? null);
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    setActiveTask(null);
+    if (!over) return;
+
+    const activeTaskItem = tasks.find((t) => t.id === active.id);
+    if (!activeTaskItem) return;
+
+    const overIsColumn = COLUMNS.some((c) => c.status === over.id);
+    const targetStatus = overIsColumn
+      ? (over.id as TaskStatus)
+      : tasks.find((t) => t.id === over.id)?.status;
+
+    if (!targetStatus) return;
+
+    const destinationTasks = tasksByStatus[targetStatus];
+    const overIndex = overIsColumn
+      ? destinationTasks.length
+      : destinationTasks.findIndex((t) => t.id === over.id);
+
+    moveTask(activeTaskItem.id, targetStatus, overIndex === -1 ? destinationTasks.length : overIndex);
+  }
+
+  if (isLoading) {
+    return <p className="text-sm text-slate-500">Loading board…</p>;
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-xl font-semibold text-slate-900">Sprint Board</h1>
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="flex gap-4 overflow-x-auto pb-4">
+          {COLUMNS.map((col) => (
+            <Column
+              key={col.status}
+              status={col.status}
+              title={col.title}
+              tasks={tasksByStatus[col.status]}
+              usersById={usersById}
+              onOpenTask={() => { }}
+            />
+          ))}
+        </div>
+
+        <DragOverlay>
+          {activeTask && (
+            <TaskCard task={activeTask} assignee={usersById.get(activeTask.assigneeId)} onOpen={() => { }} />
+          )}
+        </DragOverlay>
+      </DndContext>
+    </div>
+  );
+}

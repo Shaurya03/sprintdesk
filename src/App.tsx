@@ -5,6 +5,7 @@ import { queryClient } from './lib/queryClient';
 import { useAuthStore } from './store/authStore';
 import { ProtectedRoute, PublicOnlyRoute } from './components/layout/RouteGuards';
 import { LoginPage } from './pages/LoginPage';
+import { BoardPage } from './pages/BoardPage';
 
 function App() {
   const restoreSession = useAuthStore((s) => s.restoreSession);
@@ -31,6 +32,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <div>Dashboard placeholder</div>
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/board"
+            element={
+              <ProtectedRoute>
+                <BoardPage />
               </ProtectedRoute>
             }
           />
