@@ -16,6 +16,7 @@ import { useBoardStore } from '../store/boardStore';
 import { Column } from '../components/board/Column';
 import { TaskCard } from '../components/board/TaskCard';
 import type { Task, TaskStatus } from '../types/domain';
+import { TaskDrawer } from '../components/board/TaskDrawer';
 
 const COLUMNS: { status: TaskStatus; title: string }[] = [
   { status: 'backlog', title: 'Backlog' },
@@ -32,6 +33,7 @@ export function BoardPage() {
   const moveTask = useBoardStore((s) => s.moveTask);
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   useEffect(() => {
     if (initialTasks) setInitialTasks(initialTasks);
@@ -105,7 +107,7 @@ export function BoardPage() {
               title={col.title}
               tasks={tasksByStatus[col.status]}
               usersById={usersById}
-              onOpenTask={() => { }}
+              onOpenTask={setSelectedTask}
             />
           ))}
         </div>
@@ -116,6 +118,8 @@ export function BoardPage() {
           )}
         </DragOverlay>
       </DndContext>
+
+      <TaskDrawer task={selectedTask} users={users} onClose={() => setSelectedTask(null)} />
     </div>
   );
 }
