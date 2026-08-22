@@ -97,7 +97,7 @@ export function BoardPage() {
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        <div className="flex gap-4 overflow-x-auto pb-4 md:overflow-visible">
           {COLUMNS.map((col) => (
             <Column
               key={col.status}

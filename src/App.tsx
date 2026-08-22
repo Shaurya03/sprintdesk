@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { useAuthStore } from './store/authStore';
 import { ProtectedRoute, PublicOnlyRoute } from './components/layout/RouteGuards';
+import { AppShell } from './components/layout/AppShell';
 import { LoginPage } from './pages/LoginPage';
 import { BoardPage } from './pages/BoardPage';
 
@@ -31,7 +32,9 @@ function App() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <div>Dashboard placeholder</div>
+                <AppShell>
+                  <div>Dashboard placeholder</div>
+                </AppShell>
               </ProtectedRoute>
             }
           />
@@ -40,7 +43,9 @@ function App() {
             path="/board"
             element={
               <ProtectedRoute>
-                <BoardPage />
+                <AppShell>
+                  <BoardPage />
+                </AppShell>
               </ProtectedRoute>
             }
           />
