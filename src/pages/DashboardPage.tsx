@@ -2,6 +2,28 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTasksQuery } from '../hooks/useTasksQuery';
 import { useBoardStore } from '../store/boardStore';
+import { Skeleton } from '../components/ui/Skeleton';
+import { DataTable, type DataTableColumn } from '../components/ui/DataTable';
+import type { Task } from '../types/domain';
+
+const taskColumns: DataTableColumn<Task>[] = [
+  { key: 'title', header: 'Title', render: (task) => task.title },
+  {
+    key: 'status',
+    header: 'Status',
+    render: (task) => <span className="capitalize">{task.status.replace('-', ' ')}</span>,
+  },
+  {
+    key: 'priority',
+    header: 'Priority',
+    render: (task) => <span className="capitalize">{task.priority}</span>,
+  },
+  {
+    key: 'dueDate',
+    header: 'Due date',
+    render: (task) => new Date(task.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+  },
+];
 
 export function DashboardPage() {
   const { data: initialTasks, isLoading } = useTasksQuery();
@@ -20,7 +42,13 @@ export function DashboardPage() {
   };
 
   if (isLoading) {
-    return <p className="text-sm text-slate-500">Loading dashboard…</p>;
+    return (
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {[1, 2, 3, 4].map((i) => (
+          <Skeleton key={i} className="h-24" />
+        ))}
+      </div>
+    );
   }
 
   return (
@@ -50,6 +78,11 @@ export function DashboardPage() {
         >
           View Analytics
         </Link>
+      </div>
+
+      <div>
+        <h2 className="mb-2 text-lg font-semibold text-slate-900">All Tasks</h2>
+        <DataTable columns={taskColumns} data={tasks} getRowKey={(task) => task.id} emptyMessage="No tasks yet." />
       </div>
     </div>
   );

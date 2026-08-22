@@ -18,6 +18,7 @@ import { TaskCard } from '../components/board/TaskCard';
 import type { Task, TaskStatus } from '../types/domain';
 import { TaskDrawer } from '../components/board/TaskDrawer';
 import { AddTaskModal } from '../components/board/AddTaskModal';
+import { Skeleton } from '../components/ui/Skeleton';
 
 const COLUMNS: { status: TaskStatus; title: string }[] = [
   { status: 'backlog', title: 'Backlog' },
@@ -91,7 +92,18 @@ export function BoardPage() {
   }
 
   if (isLoading) {
-    return <p className="text-sm text-slate-500">Loading board…</p>;
+    return (
+      <div className="flex gap-4">
+        {COLUMNS.map((col) => (
+          <div key={col.status} className="flex w-72 flex-shrink-0 flex-col gap-2">
+            <Skeleton className="h-6 w-24" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        ))}
+      </div>
+    );
   }
 
   return (
