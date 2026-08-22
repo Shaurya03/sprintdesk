@@ -11,7 +11,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { useTasksQuery, useUsersQuery } from '../hooks/useTasksQuery';
+import { useTasksQuery, useUsersQuery, useCommentsQuery } from '../hooks/useTasksQuery';
 import { useBoardStore } from '../store/boardStore';
 import { Column } from '../components/board/Column';
 import { TaskCard } from '../components/board/TaskCard';
@@ -29,7 +29,9 @@ const COLUMNS: { status: TaskStatus; title: string }[] = [
 export function BoardPage() {
   const { data: initialTasks, isLoading } = useTasksQuery();
   const { data: users = [] } = useUsersQuery();
+  const { data: initialComments } = useCommentsQuery();
   const setInitialTasks = useBoardStore((s) => s.setInitialTasks);
+  const setInitialComments = useBoardStore((s) => s.setInitialComments);
   const tasks = useBoardStore((s) => s.tasks);
   const moveTask = useBoardStore((s) => s.moveTask);
 
@@ -39,7 +41,8 @@ export function BoardPage() {
 
   useEffect(() => {
     if (initialTasks) setInitialTasks(initialTasks);
-  }, [initialTasks, setInitialTasks]);
+    if (initialComments) setInitialComments(initialComments);
+  }, [initialTasks, initialComments, setInitialTasks, setInitialComments]);
 
   const usersById = useMemo(() => new Map(users.map((u) => [u.id, u])), [users]);
 

@@ -35,6 +35,10 @@ export async function getCommentsForTask(taskId: number): Promise<Comment[]> {
   return delay(dataset.comments.filter((c) => c.taskId === taskId));
 }
 
+export async function getAllComments(): Promise<Comment[]> {
+  return delay(dataset.comments);
+}
+
 export async function getInitialNotifications(): Promise<AppNotification[]> {
   return delay(dataset.notifications);
 }

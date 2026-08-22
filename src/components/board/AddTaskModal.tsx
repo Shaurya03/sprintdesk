@@ -1,6 +1,9 @@
 import { type FormEvent, useState } from 'react';
 import type { User, Task } from '../../types/domain';
 import { useBoardStore } from '../../store/boardStore';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Select } from '../ui/Select';
 
 interface AddTaskModalProps {
   isOpen: boolean;
@@ -57,71 +60,48 @@ export function AddTaskModal({ isOpen, onClose, users }: AddTaskModalProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="new-task-title" className="text-sm font-medium text-slate-700">Title</label>
-            <input
-              id="new-task-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            />
-          </div>
+          <Input
+            label="Title"
+            id="new-task-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+          />
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="new-task-priority" className="text-sm font-medium text-slate-700">Priority</label>
-            <select
-              id="new-task-priority"
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as Task['priority'])}
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
+          <Select
+            label="Priority"
+            id="new-task-priority"
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as Task['priority'])}
+            options={[
+              { value: 'low', label: 'Low' },
+              { value: 'medium', label: 'Medium' },
+              { value: 'high', label: 'High' },
+            ]}
+          />
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="new-task-assignee" className="text-sm font-medium text-slate-700">Assignee</label>
-            <select
-              id="new-task-assignee"
-              value={assigneeId}
-              onChange={(e) => setAssigneeId(Number(e.target.value))}
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            >
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>{u.name}</option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Assignee"
+            id="new-task-assignee"
+            value={assigneeId}
+            onChange={(e) => setAssigneeId(Number(e.target.value))}
+            options={users.map((u) => ({ value: String(u.id), label: u.name }))}
+          />
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="new-task-due" className="text-sm font-medium text-slate-700">Due date</label>
-            <input
-              id="new-task-due"
-              type="date"
-              value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
-              required
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            />
-          </div>
+          <Input
+            label="Due date"
+            id="new-task-due"
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            required
+          />
 
           <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={resetAndClose}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
+            <Button type="button" variant="secondary" onClick={resetAndClose}>
               Cancel
-            </button>
-            <button
-              type="submit"
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-            >
-              Add task
-            </button>
+            </Button>
+            <Button type="submit">Add task</Button>
           </div>
         </form>
       </div>

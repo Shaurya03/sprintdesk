@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import type { Task, User } from '../../types/domain';
 import { useBoardStore } from '../../store/boardStore';
-import { getCommentsForTask } from '../../services/mockDataSource';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { Select } from '../ui/Select';
 
 interface TaskDrawerProps {
   task: Task | null;
@@ -12,13 +14,17 @@ interface TaskDrawerProps {
 export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
   const updateTask = useBoardStore((s) => s.updateTask);
   const deleteTask = useBoardStore((s) => s.deleteTask);
+  const addComment = useBoardStore((s) => s.addComment);
+  const allComments = useBoardStore((s) => s.comments);
+  const comments = useMemo(
+    () => (task ? allComments.filter((c) => c.taskId === task.id) : []),
+    [allComments, task]
+  );
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<Task['priority']>('medium');
   const [assigneeId, setAssigneeId] = useState<number>(0);
-  const [comments, setComments] = useState<{ id: number; message: string }[]>([]);
-  const [commentsLoading, setCommentsLoading] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
@@ -29,11 +35,6 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
     setPriority(task.priority);
     setAssigneeId(task.assigneeId);
     setConfirmingDelete(false);
-
-    setCommentsLoading(true);
-    getCommentsForTask(task.id)
-      .then(setComments)
-      .finally(() => setCommentsLoading(false));
   }, [task]);
 
   if (!task) return null;
@@ -51,8 +52,8 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
   }
 
   function handleAddComment() {
-    if (!newComment.trim()) return;
-    setComments((prev) => [...prev, { id: Date.now(), message: newComment.trim() }]);
+    if (!newComment.trim() || !task) return;
+    addComment(task.id, newComment.trim());
     setNewComment('');
   }
 
@@ -77,15 +78,7 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="task-title" className="text-sm font-medium text-slate-700">Title</label>
-            <input
-              id="task-title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            />
-          </div>
+          <Input label="Title" id="task-title" value={title} onChange={(e) => setTitle(e.target.value)} />
 
           <div className="flex flex-col gap-1">
             <label htmlFor="task-desc" className="text-sm font-medium text-slate-700">Description</label>
@@ -98,64 +91,42 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
             />
           </div>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="task-priority" className="text-sm font-medium text-slate-700">Priority</label>
-            <select
-              id="task-priority"
-              value={priority}
-              onChange={(e) => setPriority(e.target.value as Task['priority'])}
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-            </select>
-          </div>
+          <Select
+            label="Priority"
+            id="task-priority"
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as Task['priority'])}
+            options={[
+              { value: 'low', label: 'Low' },
+              { value: 'medium', label: 'Medium' },
+              { value: 'high', label: 'High' },
+            ]}
+          />
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="task-assignee" className="text-sm font-medium text-slate-700">Assignee</label>
-            <select
-              id="task-assignee"
-              value={assigneeId}
-              onChange={(e) => setAssigneeId(Number(e.target.value))}
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
-            >
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>{u.name}</option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label="Assignee"
+            id="task-assignee"
+            value={assigneeId}
+            onChange={(e) => setAssigneeId(Number(e.target.value))}
+            options={users.map((u) => ({ value: String(u.id), label: u.name }))}
+          />
 
           <div className="flex gap-2">
-            <button
-              onClick={handleSave}
-              className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-            >
-              Save changes
-            </button>
+            <Button onClick={handleSave}>Save changes</Button>
 
             {!confirmingDelete ? (
-              <button
-                onClick={() => setConfirmingDelete(true)}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-              >
+              <Button variant="danger" onClick={() => setConfirmingDelete(true)}>
                 Delete
-              </button>
+              </Button>
             ) : (
               <div className="flex items-center gap-2">
                 <span className="text-sm text-slate-600">Are you sure?</span>
-                <button
-                  onClick={handleDelete}
-                  className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700"
-                >
+                <Button variant="danger" onClick={handleDelete}>
                   Confirm
-                </button>
-                <button
-                  onClick={() => setConfirmingDelete(false)}
-                  className="rounded-md px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
-                >
+                </Button>
+                <Button variant="secondary" onClick={() => setConfirmingDelete(false)}>
                   Cancel
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -164,16 +135,12 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
 
           <div>
             <h3 className="mb-2 text-sm font-semibold text-slate-700">Comments</h3>
-            {commentsLoading ? (
-              <p className="text-sm text-slate-400">Loading comments…</p>
-            ) : (
-              <div className="flex flex-col gap-2">
-                {comments.map((c) => (
-                  <div key={c.id} className="rounded-md bg-slate-50 p-2 text-sm text-slate-700">{c.message}</div>
-                ))}
-                {comments.length === 0 && <p className="text-sm text-slate-400">No comments yet.</p>}
-              </div>
-            )}
+            <div className="flex flex-col gap-2">
+              {comments.map((c) => (
+                <div key={c.id} className="rounded-md bg-slate-50 p-2 text-sm text-slate-700">{c.message}</div>
+              ))}
+              {comments.length === 0 && <p className="text-sm text-slate-400">No comments yet.</p>}
+            </div>
 
             <div className="mt-3 flex gap-2">
               <input
@@ -183,12 +150,7 @@ export function TaskDrawer({ task, users, onClose }: TaskDrawerProps) {
                 aria-label="Add a comment"
                 className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
               />
-              <button
-                onClick={handleAddComment}
-                className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-              >
-                Post
-              </button>
+              <Button onClick={handleAddComment}>Post</Button>
             </div>
           </div>
         </div>

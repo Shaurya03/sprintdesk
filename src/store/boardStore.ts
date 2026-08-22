@@ -10,21 +10,32 @@ interface NewTaskInput {
   description?: string;
 }
 
+interface CommentEntry {
+  id: number;
+  taskId: number;
+  message: string;
+}
+
 interface BoardState {
   tasks: Task[];
+  comments: CommentEntry[];
   isHydrated: boolean;
   setInitialTasks: (tasks: Task[]) => void;
+  setInitialComments: (comments: CommentEntry[]) => void;
   moveTask: (taskId: number, toStatus: TaskStatus, toIndex: number) => void;
   addTask: (input: NewTaskInput) => void;
   deleteTask: (taskId: number) => void;
   updateTask: (taskId: number, changes: Partial<Task>) => void;
   getTasksByStatus: (status: TaskStatus) => Task[];
+  addComment: (taskId: number, message: string) => void;
+  getCommentsForTask: (taskId: number) => CommentEntry[];
 }
 
 export const useBoardStore = create<BoardState>()(
   persist(
     (set, get) => ({
       tasks: [],
+      comments: [],
       isHydrated: false,
 
       setInitialTasks: (tasks) => {
@@ -33,6 +44,13 @@ export const useBoardStore = create<BoardState>()(
           set({ tasks, isHydrated: true });
         } else {
           set({ isHydrated: true });
+        }
+      },
+
+      setInitialComments: (comments) => {
+        const current = get().comments;
+        if (current.length === 0) {
+          set({ comments });
         }
       },
 
@@ -98,10 +116,20 @@ export const useBoardStore = create<BoardState>()(
           .tasks.filter((t) => t.status === status)
           .sort((a, b) => a.order - b.order);
       },
+
+      addComment: (taskId, message) => {
+        set((state) => ({
+          comments: [...state.comments, { id: Date.now(), taskId, message }],
+        }));
+      },
+
+      getCommentsForTask: (taskId) => {
+        return get().comments.filter((c) => c.taskId === taskId);
+      },
     }),
     {
       name: 'sprintdesk_board_state',
-      partialize: (state) => ({ tasks: state.tasks }),
+      partialize: (state) => ({ tasks: state.tasks, comments: state.comments }),
     }
   )
 );
