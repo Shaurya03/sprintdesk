@@ -17,6 +17,7 @@ import { Column } from '../components/board/Column';
 import { TaskCard } from '../components/board/TaskCard';
 import type { Task, TaskStatus } from '../types/domain';
 import { TaskDrawer } from '../components/board/TaskDrawer';
+import { AddTaskModal } from '../components/board/AddTaskModal';
 
 const COLUMNS: { status: TaskStatus; title: string }[] = [
   { status: 'backlog', title: 'Backlog' },
@@ -34,6 +35,7 @@ export function BoardPage() {
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   useEffect(() => {
     if (initialTasks) setInitialTasks(initialTasks);
@@ -91,7 +93,15 @@ export function BoardPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold text-slate-900">Sprint Board</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold text-slate-900">Sprint Board</h1>
+        <button
+          onClick={() => setIsAddOpen(true)}
+          className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        >
+          + Add task
+        </button>
+      </div>
 
       <DndContext
         sensors={sensors}
@@ -120,6 +130,7 @@ export function BoardPage() {
       </DndContext>
 
       <TaskDrawer task={selectedTask} users={users} onClose={() => setSelectedTask(null)} />
+      <AddTaskModal isOpen={isAddOpen} onClose={() => setIsAddOpen(false)} users={users} />
     </div>
   );
 }
