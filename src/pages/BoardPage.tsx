@@ -11,7 +11,7 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { useTasksQuery, useUsersQuery } from '../hooks/useTaskQuery';
+import { useTasksQuery, useUsersQuery } from '../hooks/useTasksQuery';
 import { useBoardStore } from '../store/boardStore';
 import { Column } from '../components/board/Column';
 import { TaskCard } from '../components/board/TaskCard';

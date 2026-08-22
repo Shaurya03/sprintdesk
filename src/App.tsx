@@ -7,6 +7,7 @@ import { ProtectedRoute, PublicOnlyRoute } from './components/layout/RouteGuards
 import { AppShell } from './components/layout/AppShell';
 import { LoginPage } from './pages/LoginPage';
 import { BoardPage } from './pages/BoardPage';
+import { DashboardPage } from './pages/DashboardPage';
 
 function App() {
   const restoreSession = useAuthStore((s) => s.restoreSession);
@@ -33,7 +34,7 @@ function App() {
             element={
               <ProtectedRoute>
                 <AppShell>
-                  <div>Dashboard placeholder</div>
+                  <DashboardPage />
                 </AppShell>
               </ProtectedRoute>
             }
