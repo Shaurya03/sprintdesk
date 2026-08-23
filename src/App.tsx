@@ -1,15 +1,17 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './lib/queryClient';
 import { useAuthStore } from './store/authStore';
 import { ProtectedRoute, PublicOnlyRoute } from './components/layout/RouteGuards';
 import { AppShell } from './components/layout/AppShell';
+import { FullScreenLoader } from './components/ui/FullScreenLoader';
 import { LoginPage } from './pages/LoginPage';
-import { BoardPage } from './pages/BoardPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { AnalyticsPage } from './pages/AnalyticsPage';
 import { ToastContainer } from './components/ui/Toast';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const BoardPage = lazy(() => import('./pages/BoardPage').then((m) => ({ default: m.BoardPage })));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
 
 function App() {
   const restoreSession = useAuthStore((s) => s.restoreSession);
@@ -36,7 +38,9 @@ function App() {
             element={
               <ProtectedRoute>
                 <AppShell>
-                  <DashboardPage />
+                  <Suspense fallback={<FullScreenLoader label="Loading dashboard…" />}>
+                    <DashboardPage />
+                  </Suspense>
                 </AppShell>
               </ProtectedRoute>
             }
@@ -47,7 +51,9 @@ function App() {
             element={
               <ProtectedRoute>
                 <AppShell>
-                  <BoardPage />
+                  <Suspense fallback={<FullScreenLoader label="Loading board…" />}>
+                    <BoardPage />
+                  </Suspense>
                 </AppShell>
               </ProtectedRoute>
             }
@@ -58,7 +64,9 @@ function App() {
             element={
               <ProtectedRoute>
                 <AppShell>
-                  <AnalyticsPage />
+                  <Suspense fallback={<FullScreenLoader label="Loading analytics…" />}>
+                    <AnalyticsPage />
+                  </Suspense>
                 </AppShell>
               </ProtectedRoute>
             }
